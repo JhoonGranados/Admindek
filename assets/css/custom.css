@@ -379,3 +379,47 @@ body.sidebar-collapsed .admin-content {
         margin-left: 0;
     }
 }
+/* SPA navigation progress bar */
+body.is-loading::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    z-index: 2000;
+    background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+    background-size: 50% 100%;
+    background-repeat: no-repeat;
+    animation: admindek-loading 1s linear infinite;
+}
+
+body.is-loading .admin-content {
+    opacity: 0.6;
+    pointer-events: none;
+    transition: opacity 0.15s ease-in-out;
+}
+
+@keyframes admindek-loading {
+    from { background-position: -50% 0; }
+    to { background-position: 150% 0; }
+}
+
+/* Keyboard focus visibility */
+.admin-sidebar .nav-link:focus-visible,
+.admin-header .btn-link:focus-visible,
+.admin-header .nav-link:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-sidebar,
+    .admin-header,
+    .admin-content,
+    .admin-footer,
+    body.is-loading::before {
+        transition: none !important;
+        animation: none !important;
+    }
+}
