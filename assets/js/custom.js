@@ -40,6 +40,32 @@
         document.body.classList.toggle('sidebar-collapsed', collapsed);
     }
 
+    const THEME_KEY = 'admindek.theme';
+    const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function currentTheme() {
+        return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+    }
+
+    function updateThemeIcon() {
+        const btn = document.querySelector('[data-widget="theme"]');
+        if (!btn) return;
+        const dark = currentTheme() === 'dark';
+        const icon = btn.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('bi-sun', dark);
+            icon.classList.toggle('bi-moon-stars', !dark);
+        }
+        btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        btn.setAttribute('title', dark ? 'Light mode' : 'Dark mode');
+    }
+
+    function setTheme(theme, persist) {
+        document.documentElement.setAttribute('data-bs-theme', theme);
+        if (persist) storage.set(THEME_KEY, theme);
+        updateThemeIcon();
+    }
+
     function updateFullscreenIcon() {
         const icon = document.querySelector('[data-widget="fullscreen"] i');
         if (!icon) return;
@@ -109,6 +135,15 @@
                 if (request && request.catch) request.catch(() => { /* blocked by browser */ });
             };
             updateFullscreenIcon();
+        }
+
+        const themeBtn = document.querySelector('[data-widget="theme"]');
+        if (themeBtn) {
+            themeBtn.onclick = (e) => {
+                e.preventDefault();
+                setTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+            };
+            updateThemeIcon();
         }
     }
 
@@ -309,6 +344,13 @@
 
     document.addEventListener('fullscreenchange', updateFullscreenIcon);
 
+    // Follow the OS theme while the user hasn't picked one explicitly.
+    if (darkQuery && darkQuery.addEventListener) {
+        darkQuery.addEventListener('change', (e) => {
+            if (!storage.get(THEME_KEY)) setTheme(e.matches ? 'dark' : 'light', false);
+        });
+    }
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeMobileSidebar();
     });
@@ -326,5 +368,5 @@
     });
 
     // Public API
-    window.Admindek = { initLayout, loadContent };
+    window.Admindek = { initLayout, loadContent, setTheme };
 })();
